@@ -1,24 +1,23 @@
 ﻿using Clinica.Models;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore; // Ensure this is included
-using Microsoft.EntityFrameworkCore; // Add this line
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Data
 {
     /// <summary>
     /// The Entity Framework database context for the Clinica application.
     /// </summary>
-    public class ApplicationDbContext : IdentityDbContext
+    public class ApplicationDbContext : IdentityDbContext<User>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
         }
 
-        public DbSet<User> Users { get; set; }
-        public DbSet<Pacienti> Pacienti { get; set; }
-        public DbSet<Doctor> Doctors { get; set; }
-        public DbSet<Specialization> Specializations { get; set; }
-        public DbSet<Appointment> Appointments { get; set; }
+        public DbSet<Pacienti> Pacienti { get; set; } = default!;
+        public DbSet<Doctor> Doctors { get; set; } = default!;
+        public DbSet<Specialization> Specializations { get; set; } = default!;
+        public DbSet<Appointment> Appointments { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
