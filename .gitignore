@@ -1,0 +1,29 @@
+﻿# Build results
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# NuGet Packages
+*.nupkg
+
+# SQL Server files
+*.mdf
+*.ldf
+*.ndf
+
+# Visual Studio Code
+.vscode/
+
+# Node modules (if using npm)
+node_modules/
+
+# Others
+*.log
+*.tmp
