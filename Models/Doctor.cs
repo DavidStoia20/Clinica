@@ -6,10 +6,12 @@ namespace Clinica.Models
     {
         public int DoctorId { get; set; }
 
-        [Required]
-        public string Nume { get; set; }
+        [Required(ErrorMessage = "Doctor name is required")]
+        public string Nume { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Specialization is required")]
         public int SpecializationId { get; set; }
-        public Specialization Specialization { get; set; }
+
+        public Specialization? Specialization { get; set; }
     }
 }

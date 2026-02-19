@@ -21,14 +21,14 @@ namespace Clinica.Pages_Users
 
         public User User { get; set; } = default!;
 
-        public async Task<IActionResult> OnGetAsync(int? id)
+        public async Task<IActionResult> OnGetAsync(string id)  // Change int? to string
         {
             if (id == null)
             {
                 return NotFound();
             }
 
-            var user = await _context.Users.FirstOrDefaultAsync(m => m.UserId == id);
+            var user = await _context.Users.FirstOrDefaultAsync(m => m.Id == id);
             if (user == null)
             {
                 return NotFound();
@@ -39,5 +39,6 @@ namespace Clinica.Pages_Users
             }
             return Page();
         }
+
     }
 }

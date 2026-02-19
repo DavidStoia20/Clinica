@@ -23,14 +23,14 @@ namespace Clinica.Pages_Users
         [BindProperty]
         public User User { get; set; } = default!;
 
-        public async Task<IActionResult> OnGetAsync(int? id)
+        public async Task<IActionResult> OnGetAsync(string id)
         {
-            if (id == null)
+            if (string.IsNullOrEmpty(id))
             {
                 return NotFound();
             }
 
-            var user =  await _context.Users.FirstOrDefaultAsync(m => m.UserId == id);
+            var user = await _context.Users.FirstOrDefaultAsync(m => m.Id == id);
             if (user == null)
             {
                 return NotFound();
@@ -39,8 +39,6 @@ namespace Clinica.Pages_Users
             return Page();
         }
 
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see https://aka.ms/RazorPagesCRUD.
         public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid)
@@ -48,7 +46,22 @@ namespace Clinica.Pages_Users
                 return Page();
             }
 
-            _context.Attach(User).State = EntityState.Modified;
+            // Find the existing user in the database
+            var existingUser = await _context.Users.FindAsync(User.Id);
+            if (existingUser == null)
+            {
+                return NotFound();
+            }
+
+            // Update only the properties that should be editable
+            existingUser.Email = User.Email;
+            existingUser.UserName = User.Email; // Keep username in sync with email
+            existingUser.Role = User.Role;
+
+            // Mark only the specific properties as modified
+            _context.Entry(existingUser).Property(x => x.Email).IsModified = true;
+            _context.Entry(existingUser).Property(x => x.UserName).IsModified = true;
+            _context.Entry(existingUser).Property(x => x.Role).IsModified = true;
 
             try
             {
@@ -56,7 +69,7 @@ namespace Clinica.Pages_Users
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!UserExists(User.UserId))
+                if (!UserExists(User.Id))
                 {
                     return NotFound();
                 }
@@ -69,9 +82,9 @@ namespace Clinica.Pages_Users
             return RedirectToPage("./Index");
         }
 
-        private bool UserExists(int id)
+        private bool UserExists(string id)
         {
-            return _context.Users.Any(e => e.UserId == id);
+            return _context.Users.Any(e => e.Id == id);
         }
     }
 }

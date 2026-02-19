@@ -23,13 +23,55 @@ namespace Clinica.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Example: Configure table names or relationships if needed
-            // modelBuilder.Entity<Pacienti>().ToTable("Pacienti");
-            // modelBuilder.Entity<Doctor>()
-            //     .HasOne(d => d.Specialization)
-            //     .WithMany()
-            //     .HasForeignKey(d => d.SpecializationId)
-            //     .OnDelete(DeleteBehavior.Restrict);
+            // Configure Doctor-Specialization relationship
+            modelBuilder.Entity<Doctor>()
+                .HasOne(d => d.Specialization)
+                .WithMany()
+                .HasForeignKey(d => d.SpecializationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Configure Appointment-Patient relationship
+            modelBuilder.Entity<Appointment>()
+                .HasOne(a => a.Pacienti)
+                .WithMany()
+                .HasForeignKey(a => a.PacientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Configure Appointment-Doctor relationship
+            modelBuilder.Entity<Appointment>()
+                .HasOne(a => a.Doctor)
+                .WithMany()
+                .HasForeignKey(a => a.DoctorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Configure Appointment-User relationship (who created the appointment)
+            modelBuilder.Entity<Appointment>()
+                .HasOne(a => a.CreatedByUser)
+                .WithMany()
+                .HasForeignKey(a => a.CreatedByUserId)
+                .OnDelete(DeleteBehavior.SetNull); // If user is deleted, set to null but keep appointment
+
+            // Ensure string properties are not nullable
+            modelBuilder.Entity<Doctor>()
+                .Property(d => d.Nume)
+                .IsRequired();
+
+            modelBuilder.Entity<Specialization>()
+                .Property(s => s.Nume)
+                .IsRequired();
+
+            modelBuilder.Entity<Pacienti>()
+                .Property(p => p.Nume)
+                .IsRequired();
+
+            modelBuilder.Entity<Pacienti>()
+                .Property(p => p.Telefon)
+                .IsRequired();
+
+            modelBuilder.Entity<Appointment>()
+                .Property(a => a.Status)
+                .IsRequired();
         }
     }
 }
+

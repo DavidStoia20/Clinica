@@ -1,45 +1,106 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Clinica.Data;
 using Clinica.Models;
+using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Identity;
+using Clinica.Pages;
 
 namespace Clinica.Pages_Doctors
 {
-    public class CreateModel : PageModel
+    public class CreateModel : BasePageModel
     {
-        private readonly Clinica.Data.ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context;
+        private readonly ILogger<CreateModel> _logger;
 
-        public CreateModel(Clinica.Data.ApplicationDbContext context)
+        public CreateModel(ApplicationDbContext context, ILogger<CreateModel> logger, UserManager<User> userManager)
+            : base(userManager)
         {
             _context = context;
-        }
-
-        public IActionResult OnGet()
-        {
-        ViewData["SpecializationId"] = new SelectList(_context.Specializations, "SpecializationId", "Nume");
-            return Page();
+            _logger = logger;
         }
 
         [BindProperty]
-        public Doctor Doctor { get; set; } = default!;
+        public Doctor Doctor { get; set; } = new Doctor();
 
-        // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD
+        public async Task<IActionResult> OnGetAsync()
+        {
+            if (!await IsAdminAsync())
+            {
+                return RedirectToPage("/Index");
+            }
+
+            await LoadSpecializations();
+            return Page();
+        }
+
         public async Task<IActionResult> OnPostAsync()
         {
+            if (!await IsAdminAsync())
+            {
+                return RedirectToPage("/Index");
+            }
+
+            _logger.LogInformation("OnPostAsync called. ModelState.IsValid: {IsValid}", ModelState.IsValid);
+
             if (!ModelState.IsValid)
             {
+                _logger.LogWarning("ModelState is not valid. Errors:");
+                foreach (var kvp in ModelState)
+                {
+                    if (kvp.Value.Errors.Count > 0)
+                    {
+                        foreach (var error in kvp.Value.Errors)
+                        {
+                            _logger.LogWarning("Key: {Key}, Error: {Error}", kvp.Key, error.ErrorMessage);
+                        }
+                    }
+                }
+                await LoadSpecializations();
                 return Page();
             }
 
-            _context.Doctors.Add(Doctor);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _context.Doctors.Add(Doctor);
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("Doctor '{Nume}' saved successfully", Doctor.Nume);
+                return RedirectToPage("./Index");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error saving doctor");
+                ModelState.AddModelError(string.Empty, "An error occurred while saving the doctor");
+                await LoadSpecializations();
+                return Page();
+            }
+        }
 
-            return RedirectToPage("./Index");
+        private async Task LoadSpecializations()
+        {
+            var specializations = await _context.Specializations.ToListAsync();
+            ViewData["SpecializationId"] = new SelectList(specializations, "SpecializationId", "Nume");
+        }
+
+        /// <summary>
+        /// Checks if the current user has admin role
+        /// </summary>
+        /// <returns>True if user is admin, false otherwise</returns>
+        protected async Task<bool> IsAdminAsync()
+        {
+            if (User.Identity?.IsAuthenticated != true)
+                return false;
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return false;
+
+            // Check if user has Admin role
+            var roles = await _userManager.GetRolesAsync(user);
+            return roles.Contains("Admin");
         }
     }
 }

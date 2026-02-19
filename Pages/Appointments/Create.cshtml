@@ -1,48 +1,288 @@
-@page
+﻿@page
 @model Clinica.Pages_Appointments.CreateModel
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Create Appointment";
+    var minDate = new DateTime(DateTime.Now.Year, 2, 1); // February 1st of current year
+    var minDateString = minDate.ToString("yyyy-MM-ddTHH:mm");
+    var maxDate = new DateTime(DateTime.Now.Year + 1, 12, 31, 23, 59, 0); // End of next year
+    var maxDateString = maxDate.ToString("yyyy-MM-ddTHH:mm");
 }
 
-<h1>Create</h1>
+<!-- Modal-like container -->
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light py-4">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+        <!-- Modal-styled card -->
+        <div class="card shadow-lg border-0">
+            <!-- Modal header -->
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0 text-center">📅 Create New Appointment</h4>
+            </div>
 
-<h4>Appointment</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Appointment.PacientId" class="control-label"></label>
-                <input asp-for="Appointment.PacientId" class="form-control" />
-                <span asp-validation-for="Appointment.PacientId" class="text-danger"></span>
+            <!-- Modal body -->
+            <div class="card-body p-4">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    @if (ViewData["UserRole"]?.ToString() == "utilizator")
+                    {
+                        <div class="form-group mb-3">
+                            <label for="PatientName" class="form-label fw-semibold">👤 Your Name</label>
+                            <input asp-for="PatientName" class="form-control" placeholder="Enter your full name" />
+                            <span asp-validation-for="PatientName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="PatientPhone" class="form-label fw-semibold">📞 Phone Number</label>
+                            <input asp-for="PatientPhone" class="form-control" type="tel"
+                                   placeholder="Enter 10-digit phone number"
+                                   maxlength="10"
+                                   pattern="\d{10}"
+                                   title="Please enter exactly 10 digits"
+                                   id="phoneInput" />
+                            <span asp-validation-for="PatientPhone" class="text-danger"></span>
+                            <small class="form-text text-muted">Please enter exactly 10 digits (numbers only)</small>
+                            <div class="mt-1">
+                                <small id="phoneCounter" class="text-info">0/10 digits</small>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="form-group mb-3">
+                            <label asp-for="Appointment.PacientId" class="form-label fw-semibold">👤 Patient</label>
+                            <select asp-for="Appointment.PacientId" class="form-select" asp-items='(SelectList)ViewData["PacientId"]'>
+                                <option value="">-- Select Patient --</option>
+                            </select>
+                            <span asp-validation-for="Appointment.PacientId" class="text-danger"></span>
+                        </div>
+                    }
+
+                    <div class="form-group mb-3">
+                        <label for="SelectedSpecializationId" class="form-label fw-semibold">🏥 Specialization</label>
+                        <select asp-for="SelectedSpecializationId" class="form-select" asp-items='(SelectList)ViewData["SpecializationId"]' id="specializationSelect">
+                            <option value="">-- Select Specialization --</option>
+                        </select>
+                        <span asp-validation-for="SelectedSpecializationId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Appointment.DoctorId" class="form-label fw-semibold">👨‍⚕️ Doctor</label>
+                        <select asp-for="Appointment.DoctorId" class="form-select" id="doctorSelect" disabled>
+                            <option value="">-- Select Specialization First --</option>
+                        </select>
+                        <span asp-validation-for="Appointment.DoctorId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Appointment.DataProgramare" class="form-label fw-semibold">📅 Appointment Date & Time</label>
+                        <input asp-for="Appointment.DataProgramare" class="form-control" type="datetime-local"
+                               min="@minDateString" max="@maxDateString" />
+                        <span asp-validation-for="Appointment.DataProgramare" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="Appointment.Status" class="form-label fw-semibold">🔄 Status</label>
+                        <input asp-for="Appointment.Status" class="form-control" />
+                        <span asp-validation-for="Appointment.Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Modal footer with centered submit button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            ✓ Create Appointment
+                        </button>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label asp-for="Appointment.DoctorId" class="control-label"></label>
-                <select asp-for="Appointment.DoctorId" class ="form-control" asp-items="ViewBag.DoctorId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="Appointment.DataProgramare" class="control-label"></label>
-                <input asp-for="Appointment.DataProgramare" class="form-control" />
-                <span asp-validation-for="Appointment.DataProgramare" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Appointment.Status" class="control-label"></label>
-                <input asp-for="Appointment.Status" class="form-control" />
-                <span asp-validation-for="Appointment.Status" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-page="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const specializationSelect = document.getElementById('specializationSelect');
+            const doctorSelect = document.getElementById('doctorSelect');
+            const dateTimeInput = document.querySelector('input[type="datetime-local"]');
+            const phoneInput = document.getElementById('phoneInput');
+            const phoneCounter = document.getElementById('phoneCounter');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Phone number validation and formatting
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function(e) {
+                    // Remove any non-digit characters
+                    let value = e.target.value.replace(/\D/g, '');
+
+                    // Limit to 10 digits
+                    if (value.length > 10) {
+                        value = value.substring(0, 10);
+                    }
+
+                    // Update the input value
+                    e.target.value = value;
+
+                    // Update counter
+                    updatePhoneCounter(value.length);
+
+                    // Validate length
+                    validatePhoneLength(value.length);
+                });
+
+                phoneInput.addEventListener('keypress', function(e) {
+                    // Only allow numbers
+                    if (!/\d/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+
+                phoneInput.addEventListener('paste', function(e) {
+                    e.preventDefault();
+                    let paste = (e.clipboardData || window.clipboardData).getData('text');
+                    let numbersOnly = paste.replace(/\D/g, '');
+                    if (numbersOnly.length <= 10) {
+                        phoneInput.value = numbersOnly;
+                        updatePhoneCounter(numbersOnly.length);
+                        validatePhoneLength(numbersOnly.length);
+                    }
+                });
+            }
+
+            function updatePhoneCounter(length) {
+                if (phoneCounter) {
+                    phoneCounter.textContent = `${length}/10 digits`;
+                    if (length === 10) {
+                        phoneCounter.className = 'text-success';
+                    } else if (length > 0) {
+                        phoneCounter.className = 'text-warning';
+                    } else {
+                        phoneCounter.className = 'text-info';
+                    }
+                }
+            }
+
+            function validatePhoneLength(length) {
+                if (phoneInput && submitBtn) {
+                    if (length < 10 && length > 0) {
+                        phoneInput.classList.add('is-invalid');
+                        phoneInput.classList.remove('is-valid');
+                    } else if (length === 10) {
+                        phoneInput.classList.add('is-valid');
+                        phoneInput.classList.remove('is-invalid');
+                    } else {
+                        phoneInput.classList.remove('is-valid', 'is-invalid');
+                    }
+                }
+            }
+
+            // Form submission validation
+            document.querySelector('form').addEventListener('submit', function(e) {
+                if (phoneInput && phoneInput.value.length !== 10 && phoneInput.value.length > 0) {
+                    e.preventDefault();
+                    alert('Phone number must be exactly 10 digits.');
+                    phoneInput.focus();
+                    return false;
+                }
+            });
+
+            // Set default datetime to February 1st, 9 AM of current year
+            if (dateTimeInput && !dateTimeInput.value) {
+                const defaultDate = new Date();
+                defaultDate.setFullYear(defaultDate.getFullYear());
+                defaultDate.setMonth(1); // February (0-indexed)
+                defaultDate.setDate(1);
+                defaultDate.setHours(9);
+                defaultDate.setMinutes(0);
+
+                const year = defaultDate.getFullYear();
+                const month = String(defaultDate.getMonth() + 1).padStart(2, '0');
+                const day = String(defaultDate.getDate()).padStart(2, '0');
+                const hours = String(defaultDate.getHours()).padStart(2, '0');
+                const minutes = String(defaultDate.getMinutes()).padStart(2, '0');
+
+                dateTimeInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+            }
+
+            specializationSelect.addEventListener('change', async function() {
+                const selectedSpecializationId = parseInt(this.value);
+                const selectedText = this.options[this.selectedIndex].text;
+
+                console.log('=== SPECIALIZATION CHANGED ===');
+                console.log('Selected specialization ID:', selectedSpecializationId);
+                console.log('Selected specialization text:', selectedText);
+
+                // Clear and disable doctor dropdown while loading
+                doctorSelect.innerHTML = '<option value="">-- Loading doctors... --</option>';
+                doctorSelect.disabled = true;
+
+                if (selectedSpecializationId && !isNaN(selectedSpecializationId)) {
+                    try {
+                        // Make AJAX call to fetch doctors for selected specialization
+                        console.log('Fetching doctors from server...');
+                        const response = await fetch(`?handler=DoctorsBySpecialization&specializationId=${selectedSpecializationId}`, {
+                            method: 'GET',
+                            headers: {
+                                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value,
+                                'Content-Type': 'application/json'
+                            }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const doctors = await response.json();
+                        console.log('Doctors received from server:', doctors);
+
+                        // Clear doctor dropdown
+                        doctorSelect.innerHTML = '<option value="">-- Select Doctor --</option>';
+
+                        // Check if we have an error response
+                        if (doctors.error) {
+                            console.error('Server error:', doctors.error);
+                            doctorSelect.innerHTML = '<option value="">-- Error loading doctors --</option>';
+                            doctorSelect.disabled = true;
+                            return;
+                        }
+
+                        // Populate doctor dropdown with fetched doctors
+                        if (doctors && doctors.length > 0) {
+                            doctorSelect.disabled = false;
+
+                            doctors.forEach(doctor => {
+                                const option = document.createElement('option');
+                                option.value = doctor.doctorId;
+                                option.textContent = doctor.nume;
+                                doctorSelect.appendChild(option);
+                                console.log(`Added doctor option: ${doctor.nume} (ID: ${doctor.doctorId})`);
+                            });
+
+                            console.log(`Successfully loaded ${doctors.length} doctors`);
+                        } else {
+                            doctorSelect.innerHTML = '<option value="">-- No doctors available for this specialization --</option>';
+                            doctorSelect.disabled = true;
+                            console.log('No doctors found for selected specialization');
+                        }
+
+                    } catch (error) {
+                        console.error('Error fetching doctors:', error);
+                        doctorSelect.innerHTML = '<option value="">-- Error loading doctors --</option>';
+                        doctorSelect.disabled = true;
+                    }
+                } else {
+                    // No specialization selected
+                    doctorSelect.innerHTML = '<option value="">-- Select Specialization First --</option>';
+                    doctorSelect.disabled = true;
+                    console.log('No specialization selected - disabled doctor dropdown');
+                }
+
+                console.log('=== END SPECIALIZATION CHANGE ===');
+            });
+        });
+    </script>
 }

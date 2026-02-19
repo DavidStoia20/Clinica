@@ -1,34 +1,153 @@
-@page
+﻿@page
 @model Clinica.Pages_Pacienti.DeleteModel
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Delete Patient";
 }
 
-<h1>Delete</h1>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">🗑️ Delete Patient</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong>Error:</strong> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>Pacienti</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Pacienti.Nume)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Pacienti.Nume)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Pacienti.Telefon)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Pacienti.Telefon)
-        </dd>
-    </dl>
-    
-    <form method="post">
-        <input type="hidden" asp-for="Pacienti.PacientiId" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-page="./Index">Back to List</a>
-    </form>
+                    <div class="alert alert-warning" role="alert">
+                        <h5>⚠️ Are you sure you want to delete this patient?</h5>
+                        <p class="mb-0">This action cannot be undone.</p>
+                    </div>
+
+                    <!-- Patient Information -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">👤 Patient Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-3">Name:</dt>
+                                <dd class="col-sm-9"><strong>@Model.Pacienti.Nume</strong></dd>
+                                <dt class="col-sm-3">Phone:</dt>
+                                <dd class="col-sm-9">@Model.Pacienti.Telefon</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    @if (Model.HasAppointments)
+                    {
+                        <!-- Related Appointments Warning -->
+                        <div class="alert alert-warning" role="alert">
+                            <h6>📅 <strong>Warning: This patient has @Model.RelatedAppointments.Count active appointment(s)</strong></h6>
+                            <p class="mb-2">Deleting this patient will also affect the following appointments:</p>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-header bg-warning">
+                                <h6 class="mb-0">📅 Related Appointments (@Model.RelatedAppointments.Count)</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Date & Time</th>
+                                                <th>Doctor</th>
+                                                <th>Specialization</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var appointment in Model.RelatedAppointments)
+                                            {
+                                                <tr>
+                                                    <td>@appointment.DataProgramare.ToString("dd/MM/yyyy HH:mm")</td>
+                                                    <td>@appointment.Doctor?.Nume</td>
+                                                    <td>@appointment.Doctor?.Specialization?.Nume</td>
+                                                    <td>
+                                                        <span class="badge bg-info">@appointment.Status</span>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Delete Form -->
+                    <form method="post">
+                        <input type="hidden" asp-for="Pacienti.PacientiId" />
+
+                        @if (Model.HasAppointments)
+                        {
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" asp-for="DeleteAppointments" id="deleteAppointments">
+                                <label class="form-check-label text-danger fw-bold" for="deleteAppointments">
+                                    ⚠️ I understand that deleting this patient will also delete all @Model.RelatedAppointments.Count related appointment(s)
+                                </label>
+                            </div>
+
+                            <div class="alert alert-danger" role="alert">
+                                <small>
+                                    <strong>Note:</strong> You must check the box above to confirm deletion of the patient and all related appointments.
+                                </small>
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-page="./Index" class="btn btn-secondary">
+                                ← Back to List
+                            </a>
+                            <div>
+                                @if (Model.HasAppointments)
+                                {
+                                    <button type="submit" class="btn btn-danger" onclick="return confirmDelete()">
+                                        🗑️ Delete Patient & @Model.RelatedAppointments.Count Appointment(s)
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-danger" onclick="return confirmDelete()">
+                                        🗑️ Delete Patient
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+    function confirmDelete() {
+    @if (Model.HasAppointments)
+    {
+        <text>
+                var deleteAppointments = document.getElementById('deleteAppointments').checked;
+                if (!deleteAppointments) {
+                    alert('Please check the confirmation box to delete the patient and related appointments.');
+                    return false;
+                }
+                return confirm('Are you absolutely sure you want to delete this patient and all @Model.RelatedAppointments.Count related appointment(s)? This action cannot be undone.');
+        </text>
+    }
+    else
+    {
+        <text>
+                return confirm('Are you sure you want to delete this patient? This action cannot be undone.');
+        </text>
+    }
+    }
+</script>
+

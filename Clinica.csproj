@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Migrations\ClinicaIdentityDb\" />
     <Folder Include="Pages\Pacienti\" />
   </ItemGroup>
 

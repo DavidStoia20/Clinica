@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Clinica.Models;
 
 namespace Clinica.Areas.Identity.Data;
 
-public class ClinicaIdentityDbContext : IdentityDbContext<IdentityUser>
+public class ClinicaIdentityDbContext : IdentityDbContext<User>
 {
     public ClinicaIdentityDbContext(DbContextOptions<ClinicaIdentityDbContext> options)
         : base(options)

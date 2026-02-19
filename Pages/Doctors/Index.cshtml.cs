@@ -7,19 +7,22 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Clinica.Data;
 using Clinica.Models;
+using Microsoft.AspNetCore.Identity;
+using Clinica.Pages;
 
 namespace Clinica.Pages_Doctors
 {
-    public class IndexModel : PageModel
+    public class IndexModel : BasePageModel
     {
         private readonly Clinica.Data.ApplicationDbContext _context;
 
-        public IndexModel(Clinica.Data.ApplicationDbContext context)
+        public IndexModel(Clinica.Data.ApplicationDbContext context, UserManager<User> userManager)
+            : base(userManager)
         {
             _context = context;
         }
 
-        public IList<Doctor> Doctor { get;set; } = default!;
+        public IList<Doctor> Doctor { get; set; } = default!;
 
         public async Task OnGetAsync()
         {

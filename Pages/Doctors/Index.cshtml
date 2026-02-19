@@ -1,42 +1,160 @@
-@page
+﻿@page
 @model Clinica.Pages_Doctors.IndexModel
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Our Medical Staff";
+    var isUtilizator = ViewData["UserRole"]?.ToString() == "utilizator";
+    var isAdmin = ViewData["UserRole"]?.ToString() == "admin";
 }
 
-<h1>Index</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="text-primary">👨‍⚕️ @(isUtilizator ? "Our Medical Staff" : "Medical Staff")</h1>
+    @if (isAdmin)
+    {
+        <a asp-page="Create" class="btn btn-primary btn-lg rounded-pill">
+            <i class="me-2">➕</i> Add New Doctor
+        </a>
+    }
+</div>
 
-<p>
-    <a asp-page="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Doctor[0].Nume)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Doctor[0].Specialization)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model.Doctor) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nume)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Specialization.Nume)
-            </td>
-            <td>
-                <a asp-page="./Edit" asp-route-id="@item.DoctorId">Edit</a> |
-                <a asp-page="./Details" asp-route-id="@item.DoctorId">Details</a> |
-                <a asp-page="./Delete" asp-route-id="@item.DoctorId">Delete</a>
-            </td>
-        </tr>
+@if (isUtilizator)
+{
+    <!-- Card Layout for Utilizator Role -->
+    @if (Model.Doctor.Any())
+    {
+        <div class="row g-4">
+            @foreach (var doctor in Model.Doctor)
+            {
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="card h-100 shadow-sm border-0 hover-card">
+                        <div class="card-body text-center p-4">
+                            <!-- Doctor Avatar -->
+                            <div class="bg-primary text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+                                 style="width: 80px; height: 80px;">
+                                <span class="fs-1">👨‍⚕️</span>
+                            </div>
+
+                            <!-- Doctor Name -->
+                            <h5 class="card-title text-primary fw-bold mb-2">
+                                Dr. @Html.DisplayFor(modelItem => doctor.Nume)
+                            </h5>
+
+                            <!-- Specialization Badge -->
+                            <div class="mb-3">
+                                <span class="badge bg-success fs-6 px-3 py-2">
+                                    🎓 @Html.DisplayFor(modelItem => doctor.Specialization.Nume)
+                                </span>
+                            </div>
+
+                            <!-- Professional Description -->
+                            <!-- Book Appointment Button -->
+                            <a asp-page="/Appointments/Create" class="btn btn-primary rounded-pill px-4">
+                                📅 Book Appointment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="bg-light rounded py-4">
+                <h4 class="text-muted">👨‍⚕️ No doctors available</h4>
+                <p class="text-muted">Please check back later for available medical professionals.</p>
+            </div>
+        </div>
+    }
 }
-    </tbody>
-</table>
+else
+{
+    <!-- Table Layout for Admin Role -->
+    <div class="card shadow border-0">
+        <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">
+                <i class="me-2">🩺</i> Our Doctors
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>
+                                <i class="me-2">👨‍⚕️</i>
+                                @Html.DisplayNameFor(model => model.Doctor[0].Nume)
+                            </th>
+                            <th class="text-center">
+                                <i class="me-2">🎓</i>
+                                @Html.DisplayNameFor(model => model.Doctor[0].Specialization)
+                            </th>
+                            <th class="text-center">
+                                <i class="me-2">⚙️</i> Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Doctor)
+                        {
+                            <tr>
+                                <td class="align-middle">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-success text-white rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                            <span class="fs-4">👨‍⚕️</span>
+                                        </div>
+                                        <div>
+                                            <span class="fw-bold fs-5">Dr. @Html.DisplayFor(modelItem => item.Nume)</span>
+                                            <br>
+                                            <small class="text-muted">Medical Professional</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center align-middle">
+                                    <span class="badge bg-primary fs-6">
+                                        🎓 @Html.DisplayFor(modelItem => item.Specialization.Nume)
+                                    </span>
+                                </td>
+                                <td class="text-center align-middle">
+                                    <div class="btn-group" role="group">
+                                        <a asp-page="./Edit" asp-route-id="@item.DoctorId"
+                                           class="btn btn-outline-primary btn-sm" title="Edit">
+                                            ✏️
+                                        </a>
+                                        <a asp-page="./Details" asp-route-id="@item.DoctorId"
+                                           class="btn btn-outline-info btn-sm" title="Details">
+                                            👁️
+                                        </a>
+                                        <a asp-page="./Delete" asp-route-id="@item.DoctorId"
+                                           class="btn btn-outline-danger btn-sm" title="Delete">
+                                            🗑️
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Doctor.Any())
+    {
+        <div class="text-center py-5">
+            <h4 class="text-muted">👨‍⚕️ No doctors found</h4>
+            <p class="text-muted">Add your first doctor to get started.</p>
+        </div>
+    }
+}
+
+<style>
+    .hover-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+        }
+</style>

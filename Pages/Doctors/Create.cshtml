@@ -13,14 +13,17 @@
     <div class="col-md-4">
         <form method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <label asp-for="Doctor.Nume" class="control-label"></label>
                 <input asp-for="Doctor.Nume" class="form-control" />
                 <span asp-validation-for="Doctor.Nume" class="text-danger"></span>
             </div>
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <label asp-for="Doctor.SpecializationId" class="control-label"></label>
-                <select asp-for="Doctor.SpecializationId" class ="form-control" asp-items="ViewBag.SpecializationId"></select>
+                <select asp-for="Doctor.SpecializationId" class="form-control" asp-items="ViewBag.SpecializationId">
+                    <option value="">-- Select Specialization --</option>
+                </select>
+                <span asp-validation-for="Doctor.SpecializationId" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />
@@ -34,5 +37,9 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }
+
+
